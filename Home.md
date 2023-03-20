@@ -12,8 +12,8 @@ All information on this wiki serves as an extensive reference for the output for
 ## File formats
 The construction process for the Unipept Database requires and produces a lot of different files that can be categorized in two different categories:
 
-* [Final output files](/final-output-files)
-* [Intermediary files](/intermediary-files)
+* [Final output files](final-output-files)
+* [Intermediary files](intermediary-files)
 
 ## Helper scripts
 Since `build_database.sh` is a shell-script that has a very complex task to adhere to, we have developed a list of helper scripts (either written in Java or JavaScript) that are invoked by the main script and that each have a very specific function.
