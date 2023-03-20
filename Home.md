@@ -14,6 +14,7 @@ The construction process for the Unipept Database requires and produces a lot of
 
 * [Final output files](final-output-files)
 * [Intermediary files](intermediary-files)
+* [Input files](input-files)
 
 ## Helper scripts
 Since `build_database.sh` is a shell-script that has a very complex task to adhere to, we have developed a list of helper scripts (either written in Java or JavaScript) that are invoked by the main script and that each have a very specific function.
