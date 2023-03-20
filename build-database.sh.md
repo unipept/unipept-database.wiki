@@ -13,7 +13,7 @@ This section will go through each of the steps required to construct a Unipept d
 ### Input
 * URL used for downloading the NCBI taxonomy ZIP dump.
 
-### Transformation
+### Implementation
 Downloads a dump containing all NCBI taxa identifiers (including associated names and ranks).
 Two files of this dump are then further being processed:
 * `names.dmp`: Contains all NCBI taxa and the associated name:
@@ -33,8 +33,38 @@ Both of these files are then handed over to a Java-tool called `NamesNodes2Linea
 ### Output
 * `taxons.tsv.gz`: A file containing all NCBI taxa ID's, mapped onto the associated name, rank and parent node in the NCBI taxonomy.
 ```
-
+1       root    no rank 1
+2       Bacteria        superkingdom    131567
+6       Azorhizobium    genus   335928
+7       Azorhizobium caulinodans        species 6
+9       Buchnera aphidicola     species 32199
 ```
 * `lineages.tsv.gz`: A file containing all NCBI taxa ID's and a link to each parent node in the NCBI taxonomy on every supported rank of the taxonomy.
 ```
+1       \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N       \N      \N      \N      \N      \N      \N      \N      \N
+2       2       \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N      \N       \N      \N      \N      \N      \N      \N      \N      \N
+6       2       \N      \N      \N      1224    \N      \N      28211   \N      \N      356     \N      \N      \N      335928  \N      \N      \N      6\N      \N      \N      \N      \N      \N      \N      \N
 ```
+
+## download_and_convert_all_sources
+### Input
+* `DB_TYPES_ARRAY`: An array containing all database types that should be parsed and downloaded (= SwissProt, TrEMBL).
+* `DB_SOURCES_ARRAY` An array containing the source URLs for each of the database types provided earlier.
+
+### Implementation
+
+
+### Output
+This function produces a reusable Unipept index folder. 
+The Unipept index folder contains a collection of smaller, zipped files containing lines sorted by taxon identifier.
+Each of these chunk files looks like this:
+
+```
+P19871  MTNRLQGKVALVTGGASGVGLEVVKLLLGEGAKVAFSDINEAAGQQLAAELGERSMFVRHDVSSEADWTLVMAAVQRRLGTLNVLVNNAGILLPGDMETGRLEDFSRLLKINTESVFIGCQQGIAAMKETGGSIINMASVSSWLPIEQYAGYSASKAAVSALTRAAALSCRKQGYAIRVNSIHPDGIYTPMMQASLPKGVSKEMVLHDPKLNRAGRAYMPERIAQLVLFLASDESSVMSGSELHADNSILGMGL   3-beta-hydroxysteroid dehydrogenase     121      1.1.1.51        GO:0035410;GO:0047045;GO:0047035;GO:0008202     IPR036291;IPR020904;IPR002347   swissprot       285
+Q06191  MTINATVKEAGFRPASRISSIGVSEILKIGARAAAMKREGKPVIILGAGEPDFDTPDHVKQAASDAIHRGETKYTALDGTPELKKAIREKFQRENGLAYELDEITVATGAKQILFNAMMASLDPGDEVVIPTPYWTSYSDIVQICEGKPILIACDASSGFRLTAQKLEAAITPRTRWVLLNSPSNPSGAAYSAADYRPLLDVLLKHPHVWLLVDDMYEHIVYDAFRFVTPARLEPGLKDRTLTVNGVSKAYAMTGWRIGYAGGPRALIKAMAVVQSQATSCPSSVSQAASVAALNGPQDFLKERTESFQRRRNLVVNGLNAIEGLDCRVPEGAFYTFSGCAGVARRVTPSGKRIESDTDFCAYLLEDSHVAVVPGSAFGLSPYFRISYATSEAELKEALERISAACKRLS        Aspartate aminotransferase      96       2.6.1.1 GO:0005737;GO:0004069;GO:0030170;GO:0009058     IPR004839;IPR004838;IPR015424;IPR015421;IPR015422       swissprot       382
+P84887  MRWLDKFGESLSRSVAHKTSRRSVLRSVGKLMVGSAFVLPVLPVARAAGGGGSSSGADHISLNPDLANEDEVNSCDYWRHCAVDGFLCSCCGGTTTTCPPGSTPSPISWIGTCHNPHDGKDYLISYHDCCGKTACGRCQCNTQTRERPGYEFFLHNDVNWCMANENSTFHCTTSVLVGLAKN   Aralkylamine dehydrogenase light chain  77      1.4.9.2 GO:0042597;GO:0030058;GO:0030059;GO:0009308     IPR016008;IPR036560;IPR013504;IPR006311  swissprot       511
+```
+
+Each line thus consists of the following columns:
+
+* Protein identifier (UniProt Accession number)
