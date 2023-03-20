@@ -22,3 +22,31 @@ This file contains all NCBI taxa and the associated ranks and lineage (as descri
 1	|	1	|	no rank	|		|	8	|	0	|	1	|	0	|	0	|	0	|	0	|	0|		|
 2	|	131567	|	superkingdom	|		|	0	|	0	|	11	|	0	|	0	|	0	|	0	|0	|		|
 ```
+
+# EC
+The files in this section are provided by the Enzyme Commission and can be retrieved from the Expasy FTP-server:
+[https://ftp.expasy.org/databases/enzyme/enzclass.txt](https://ftp.expasy.org/databases/enzyme/enzclass.txt).
+
+## enzclass.txt
+This file contains all EC-numbers and their associated name.
+
+### Example
+```
+----------------------------------------------------------------------------
+        ENZYME nomenclature database
+        SIB Swiss Institute of Bioinformatics; Geneva, Switzerland
+----------------------------------------------------------------------------
+
+Description: Definition of enzyme classes, subclasses and sub-subclasses
+Name:        enzclass.txt
+Release:     22-Feb-2023
+
+----------------------------------------------------------------------------
+
+1. -. -.-  Oxidoreductases.
+1. 1. -.-   Acting on the CH-OH group of donors.
+1. 1. 1.-    With NAD(+) or NADP(+) as acceptor.
+1. 1. 2.-    With a cytochrome as acceptor.
+1. 1. 3.-    With oxygen as acceptor.
+1. 1. 4.-    With a disulfide as acceptor.
+```
