@@ -31,3 +31,29 @@ Below you can find a list of all of the helper scripts (that reside in the `scri
 
 ## Overview of `build_database.sh`
 The most important script in this repository, `build_database.sh` which orchestrates the complete database construction process, consists of a series of complex steps which are all described in detail below.
+
+### Variables
+
+#### Tryptic digest
+* `PEPTIDE_MIN_LENGTH`: The minimum length (inclusive) for tryptic peptides.
+* `PEPTIDE_MAX_LENGTH`: The maximum length (inclusive) for tryptic peptides.
+
+#### File storage locations
+* `TABDIR`: Folder in which the final TSV-files should be stored.
+* `INTDIR`: Folder in which intermediate TSV-files should be stored (these are large, will be written once and read multiple times).
+
+#### System and memory configuration
+* `JAVA_MEM`: How much memory is one Java-process allowed to use at the same time? Note that up to two Java-processes can be executed simultaneously.
+* `CMD_SORT`: The particular Unix `sort` command that should be used (including relevant options).
+* `CMD_GZIP`: The particular pipe compression command that should be used (including relevant options).
+* `ENTREZ_BATCH_SIZE`: The size of requests that should be used to communicate with Entrez.
+
+#### Resources
+* `TAXON_URL`: URL of a NCBI taxon dump that adheres to the file format described [here](input-files#ncbi).
+* `EC_CLASS_URL`: URL for a file with a listing of all EC-numbers and their associated name. Must adhere to the file format described [here](input-files#ec).
+
+### Functions
+
+#### create_taxon_tables
+##### Input / requirements
+* URL used for downloading the NCBI taxonomy ZIP dump.
