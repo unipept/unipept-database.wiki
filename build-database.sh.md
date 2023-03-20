@@ -52,7 +52,10 @@ Both of these files are then handed over to a Java-tool called `NamesNodes2Linea
 * `DB_SOURCES_ARRAY` An array containing the source URLs for each of the database types provided earlier.
 
 ### Implementation
+This function will check if a valid Unipept index already exists for each of the provided database types (and URLs).
+If this is not the case, a new index will be created for each new database.
 
+The function checks the cache E-Tag that is present on the database source URL in order to detect if the current version of the database is outdated.
 
 ### Output
 This function produces a reusable Unipept index folder. 
@@ -67,4 +70,12 @@ P84887  MRWLDKFGESLSRSVAHKTSRRSVLRSVGKLMVGSAFVLPVLPVARAAGGGGSSSGADHISLNPDLANEDEV
 
 Each line thus consists of the following columns:
 
-* Protein identifier (UniProt Accession number)
+* **Protein identifier**: UniProt Accession number.
+* **Protein sequence**
+* **Protein name**
+* **Version (entry)**: Version number of this entry as reported by UniProt
+* **Associated EC-numbers**: Semicolon-separated list of EC-numbers associated with this protein.
+* **Associated GO-terms**: Semicolon-separated list of GO-terms associated with this protein.
+* **Associated InterPro-entries**: Semicolon-separated list of InterPro-entries associated with this protein.
+* **Database type name**: Either SwissProt or TrEMBL.
+* **Associated taxon ID**: NCBI ID of the taxon associated with this protein.
