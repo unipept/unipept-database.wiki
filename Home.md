@@ -35,12 +35,16 @@ The most important script in this repository, `build_database.sh` which orchestr
 
 ### Variables
 
+#### Sources
+* `DB_TYPES`: An array containing all database types that should be processed by this script.
+* `DB_SOURCES`: An array containing all database URLs that should be processed by this script. The $i$'th URL in this array should correspond with the $i$'th database type provided in the `DB_TYPES` array.
+
 #### Tryptic digest
 * `PEPTIDE_MIN_LENGTH`: The minimum length (inclusive) for tryptic peptides.
 * `PEPTIDE_MAX_LENGTH`: The maximum length (inclusive) for tryptic peptides.
 
 #### File storage locations
-* `TABDIR`: Folder in which the final TSV-files should be stored.
+* `OUTPUT_DIR`: Folder in which the final TSV-files should be stored.
 * `INTDIR`: Folder in which intermediate TSV-files should be stored (these are large, will be written once and read multiple times).
 
 #### System and memory configuration
@@ -51,7 +55,10 @@ The most important script in this repository, `build_database.sh` which orchestr
 
 #### Resources
 * `TAXON_URL`: URL of a NCBI taxon dump that adheres to the file format described [here](input-files#ncbi).
-* `EC_CLASS_URL`: URL for a file with a listing of all EC-numbers and their associated name. Must adhere to the file format described [here](input-files#ec).
+* `EC_CLASS_URL`: URL of a file with a listing of EC-numbers on the `class`, `subclass` and `subsubclass` level (including their associated name). Must adhere to the file format described [here](input-files#enzclasstxt).
+* `EC_NUMBER_URL`: URL of a file with a listing of EC-numbers on the deepest level of the ontology. Must adhere to the file format described [here](input-files#enzymedat).
+* `GO_TERM_URL`: URL of a file with all GO-terms.
+* `INTERPRO_URL`: URL of a file with all InterPro-entries. 
 
 ### Functions
 
