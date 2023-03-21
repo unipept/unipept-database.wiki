@@ -11,4 +11,5 @@ Every line in this file corresponds to a mapping between a peptide and a JSON-ob
 ```
 
 ## Columns
-1. **peptide_id**: The id of the peptide that these functions are associated with
+1. **peptide_id**: The id of the peptide that this aggregation of functional annotations is associated with.
+2. **functional_annotations**: A JSON-object that describes all functional annotations that this peptide is associated with, including a count value. This count reports how many proteins (in which the original peptide occurs) are associated with the specific function.
