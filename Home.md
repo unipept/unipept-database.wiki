@@ -46,6 +46,7 @@ The most important script in this repository, `build_database.sh` which orchestr
 #### File storage locations
 * `OUTPUT_DIR`: Folder in which the final TSV-files should be stored.
 * `INTDIR`: Folder in which intermediate TSV-files should be stored (these are large, will be written once and read multiple times).
+* `TEMP_DIR`: Folder in which temporary files, required by this script, can be stored.
 
 #### System and memory configuration
 * `JAVA_MEM`: How much memory is one Java-process allowed to use at the same time? Note that up to two Java-processes can be executed simultaneously.
@@ -62,9 +63,14 @@ The most important script in this repository, `build_database.sh` which orchestr
 
 ### Functions
 
-#### create_taxon_tables
-##### Input / requirements
-* URL used for downloading the NCBI taxonomy ZIP dump.
+#### `create_taxon_tables`
+##### Input files
+* [`taxdmp.zip`](input-files#ncbi)
+  * [`names.dmp`](input-files#namesdmp)
+  * [`nodes.dmp`](input-files#nodesdmp)
+
+##### Helper scripts
+None
 
 ##### Implementation
 Downloads a dump containing all NCBI taxa identifiers (including associated names and ranks) and converts these to two final output tables ([`taxons.tsv.gz`](final-output-files#taxonstsvgz) and [`lineages.tsv.gz`](final-output-files#lineagestsvgz)).
@@ -73,8 +79,13 @@ Downloads a dump containing all NCBI taxa identifiers (including associated name
 * [`taxons.tsv.gz`](final-output-files#taxonstsvgz) (final output file)
 * [`lineages.tsv.gz`](final-output-files#lineagestsvgz) (final output file)
 
-#### download_and_convert_all_sources
-##### Input / requirements
+#### `download_and_convert_all_sources`
+##### Input files
+None
+
+##### Helper scripts
+* [XmlToTabConverter.jar](xml-to-tab-converter-jar)
+* [WriteToChunk.js](write-to-chunk-js)
 
 ##### Implementation
 This function will check if a valid Unipept index already exists for each of the provided database types (and URLs).
@@ -84,3 +95,27 @@ The function checks the cache E-Tag that is present on the database source URL i
 
 ##### Output
 For each of the input database types (and URLs), the function will create a matching reusable [Unipept Database Index](unipept-database-index) folder.
+
+
+#### `create_tables_and_filter`
+This function simply chains [`filter_sources_by_taxa`](#filter-sources-by-taxa) and [`create_most_tables`](#create-most-tables) together.
+
+
+#### `filter_sources_by_taxa`
+##### Input files
+* [Unipept Database Index](unipept-database-index)
+
+##### Helper scripts
+* [`filter_taxa.sh`](#filter-taxa-sh)
+
+##### Implementation
+This function will produce a list of all 
+
+##### Output
+* **`stdout`**: Produces a TSV on `stdout` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
+
+
+#### `create_most_tables`
+##### Input files
+* **`stdin`**: Reads a TSV from `stdin` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
+
