@@ -57,3 +57,22 @@ The most important script in this repository, `build_database.sh` which orchestr
 #### create_taxon_tables
 ##### Input / requirements
 * URL used for downloading the NCBI taxonomy ZIP dump.
+
+##### Implementation
+Downloads a dump containing all NCBI taxa identifiers (including associated names and ranks) and converts these to two final output tables ([`taxons.tsv.gz`](final-output-files#taxonstsvgz) and [`lineages.tsv.gz`](final-output-files#lineagestsvgz)).
+
+##### Output
+* [`taxons.tsv.gz`](final-output-files#taxonstsvgz) (final output file)
+* [`lineages.tsv.gz`](final-output-files#lineagestsvgz) (final output file)
+
+#### download_and_convert_all_sources
+##### Input / requirements
+
+##### Implementation
+This function will check if a valid Unipept index already exists for each of the provided database types (and URLs).
+If this is not the case, a new index will be created for each new database.
+
+The function checks the cache E-Tag that is present on the database source URL in order to detect if the current version of the database is outdated.
+
+##### Output
+For each of the input database types (and URLs), the function will create a matching reusable Unipept Database Index folder.
