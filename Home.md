@@ -76,4 +76,4 @@ If this is not the case, a new index will be created for each new database.
 The function checks the cache E-Tag that is present on the database source URL in order to detect if the current version of the database is outdated.
 
 ##### Output
-For each of the input database types (and URLs), the function will create a matching reusable Unipept Database Index folder.
+For each of the input database types (and URLs), the function will create a matching reusable [Unipept Database Index](unipept-database-index) folder.
