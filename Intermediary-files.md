@@ -143,7 +143,7 @@ Both the original and equalized (in which all I's are replaced by L) sequences a
 ```
 
 ## Columns
-1. **??**:
+1. **id**: A temporary ID used to identify each of these lines.
 2. **equalized_sequence_id**: ID of this peptide sequence (where I and L are considered to be equal), as used in the `sequences.tsv.gz` file.
 3. **original_sequence**: Original tryptic peptide sequence (where I and L are considered to be different).
 4. **uniprot_entry_id**: ID of the UniProt entry from which this peptide originates.
@@ -161,7 +161,7 @@ Both the original and equalized (in which all I's are replaced by L) sequences a
 ```
 
 ## Columns
-1. **??**:
+1. **id**: A temporary ID used to identify each of these lines.
 2. **equalized_sequence_id**: ID of this peptide sequence (where I and L are considered to be equal), as used in the `sequences.tsv.gz` file.
 3. **original_sequence_id**: ID of this peptide sequence (where I and L are considered not to be equal), as used in the `sequences.tsv.gz` file.
 4. **uniprot_entry_id**: ID of the UniProt entry from which this peptide originates.

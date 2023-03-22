@@ -119,8 +119,8 @@ Note that proteins associated with a taxon that is a child of one of the `TAXA` 
 #### `create_most_tables`
 ##### Input files
 * **`stdin`**: Reads a TSV from `stdin` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
-* [`taxons.tsv.gz`](final-output-files#taxonstsvgz)
-
+* [`taxons.tsv.gz`](final-output-files#taxonstsvgz) (final output file)
+ 
 ##### Helper scripts
 * [`TaxonsUniprots2Tables.jar`](taxons-uniprots-2-tables-jar)
 
@@ -136,5 +136,42 @@ The most important of these is the `peptides.tsv.gz` file, which contains a list
 * [`interpro_cross_references.tsv.gz`](final-output-files#interprocrossreferencestsvgz) (final output file)
 * [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
 
-### `join_equalized_pepts_and_entries`
+#### `join_equalized_pepts_and_entries`
+##### Input files
+* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+* [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
 
+##### Implementation
+This function starts by creating two FIFO files and writing data to them:
+
+1. **peptides_eq**: By reading in the intermediary file [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) and extracting only the equalized peptide sequence and the associated UniProt entry ID, we end up with this data for `peptides_eq` (each line consists of the UniProt entry ID and equalized peptide sequence):
+
+```tsv
+000000000001	GGLSVPGPMGPSGPR
+000000000001	GLPGPPGPGPQGFQGPPGEPGEPGSSGPMGPR
+000000000001	GPPGPPGK
+```
+
+2. **entries_eq**: By reading in the final output file [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) and extracting only the UniProt entry ID and the associated NCBI taxon ID, we end up with this data for `entries_eq` (each line consists of the UniProt entry ID and the NCBI taxon ID):
+
+```tsv
+000000000001	2546662
+000000000002	2546656
+000000000003	2591764
+000000000004	2546663
+000000000005	2587412
+```
+
+3. The third step in the implementation of this function takes care of joining both of the files generated above by UniProt entry ID (effectively coupling equalized peptide sequences and NCBI taxa IDs) and then sorting the output file by peptide sequence. The final rresult is written to the intermediary file [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz):
+
+```tsv
+AAAAA	1063
+AAAAA	243160
+AAAAA	271848
+AAAAA	272560
+AAAAA	31716
+AAAAA	32037
+```
+
+##### Output files
+* [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
