@@ -204,3 +204,150 @@ AAAAAAAAAAAAAAAGAGAGAK
 
 ### Output files
 [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+
+
+## `calculate_equalized_lcas`
+### Input files
+* [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+* [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
+* [`lineages.tsv.gz`](final-output-files#lineagestsvgz) (final output file)
+
+### Helper scripts
+* [`LineagesSequencesTaxons2LCAs.jar`](lineages-sequences-taxons-2-lcas-jar)
+
+### Implementation
+1. The function starts by joining the intermediary [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) and [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) files by peptide sequence:
+
+```tsv
+1	1063
+1	243160
+1	271848
+1	272560
+1	31716
+1	320372
+1	320373
+1	320388
+1	320389
+1	331271
+```
+
+2. Next, the data above is sent via `stdin` to the [`LineagesSequencesTaxons2LCAs.jar`](lineages-sequences-taxons-2-lcas-jar) application for further processing. Since most peptides occur multiple times in the input for this application, it is able to collect and aggregate all taxa IDs that belong to one peptide and compute the lowest common ancestor for each peptide. The final output will be sent to `stdout`.
+
+3. Finally, the output of step 2 will be compressed and written to a new intermediary file [`LCAs_equalized.tsv.gz`](intermediary-files#lcasequalizedtsvgz):
+
+```tsv
+1	1
+2	87882
+3	272568
+5	7227
+6	9606
+7	502779
+8	314146
+```
+
+# Output files
+* [`LCAs_equalized.tsv.gz`](intermediary-files#lcasequalizedtsvgz) (intermediary file)
+
+
+## `calculate_original_lcas`
+### Input files
+* [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+* [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
+* [`lineages.tsv.gz`](final-output-files#lineagestsvgz) (final output file)
+
+### Helper scripts
+* [`LineagesSequencesTaxons2LCAs.jar`](lineages-sequences-taxons-2-lcas-jar)
+
+### Implementation
+This function works identical to [`calculate_equalized_lcas`](#calculateequalizedlcas).
+
+### Output files
+* [`LCAs_original.tsv.gz`](intermediary-files#lcasoriginaltsvgz) (intermediary file)
+
+
+## `substitute_equalized_aas`
+### Input files
+* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+* [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+
+### Helper scripts
+None
+
+### Implementation
+1. First, this function will read the [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) file and sort it according to the equalized peptide sequence string (2nd column).
+
+2. Secondly, whenever the sorting is complete, the [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) file will be joined with the [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) file using the peptide sequence and produces the following result (which is compressed and written to the file [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz)):
+
+```tsv
+11161754	1	AAAAA	470096	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+11161773	1	AAAAA	470097	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+11161792	1	AAAAA	470098	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+11161811	1	AAAAA	470099	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+```
+
+### Output files
+* [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
+
+
+## `substitute_original_aas`
+### Input files
+* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+* [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+
+### Helper scripts
+None
+
+### Implementation
+The implementation of this function is completely analog to the one of [`substitute_equalized_aas`](#substituteequalizedaas).
+
+### Output files
+* [`peptides_by_original.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
+
+
+## `calculate_equalized_fas`
+### Input files
+* [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
+
+### Helper scripts
+* [`FunctionalAnalysisPeptides.js`](functional-analysis-peptides-js)
+
+### Implementation
+1. The function starts by creating a new FIFO file `peptides_eq` that consists of the following data:
+
+```tsv
+1	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+1	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+1	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+1	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+1	GO:0004477;GO:0004488;GO:0000105;GO:0009086;GO:0006164;GO:0035999;EC:1.5.1.5;EC:3.5.4.9;IPR:IPR046346;IPR:IPR036291;IPR:IPR000672;IPR:IPR020630;IPR:IPR020867;IPR:IPR020631
+```
+
+`peptides_eq` thus contains a list of lines consisting of sequence IDs associated with a list of functional annotations.
+
+2. Most sequence IDs appear more than once in `peptides_eq`, indicating that all functional annotations of equal sequence IDs belong together and need to be aggregated by the helper script [`FunctionalAnalysisPeptides.js`](functional-analysis-peptides-js). This script produces a new intermediary file [`FAs_equalized.tsv.gz`](intermediary-files#fasequalizedtsvgz) that looks like this:
+
+```tsv
+1	{"num":{"all":17,"EC":17,"GO":17,"IPR":17},"data":{"GO:0004477":14,"GO:0004488":14,"GO:0000105":14,"GO:0009086":14,"GO:0006164":14,"GO:0035999":14,"EC:1.5.1.5":14,"EC:3.5.4.9":14,"IPR:IPR046346":14,"IPR:IPR036291":14,"IPR:IPR000672":14,"IPR:IPR020630":14,"IPR:IPR020867":14,"IPR:IPR020631":14,"GO:0033201":1,"GO:0004373":1,"GO:0009011":1,"GO:0005978":1,"EC:2.4.1.21":1,"IPR:IPR001296":1,"IPR:IPR011835":1,"IPR:IPR013534":1,"GO:0044219":1,"GO:0039617":1,"GO:0003677":2,"GO:0005525":1,"GO:0003723":1,"GO:0005198":1,"GO:0046740":1,"EC:":2,"IPR:IPR003181":1,"IPR:IPR003182":1,"IPR:IPR029053":1,"GO:0000428":1,"GO:0001216":1,"GO:0016779":1,"GO:0016987":1,"GO:0006352":1,"GO:0009399":1,"IPR:IPR000394":1,"IPR:IPR007046":1,"IPR:IPR007634":1,"IPR:IPR038709":1}}
+2	{"num":{"all":2,"EC":2,"GO":2,"IPR":2},"data":{"GO:0004477":2,"GO:0004488":2,"GO:0000105":2,"GO:0009086":2,"GO:0006164":2,"GO:0035999":2,"EC:1.5.1.5":2,"EC:3.5.4.9":2,"IPR:IPR046346":2,"IPR:IPR036291":2,"IPR:IPR000672":2,"IPR:IPR020630":2,"IPR:IPR020867":2,"IPR:IPR020631":2}}
+3	{"num":{"all":1,"EC":1,"GO":1,"IPR":1},"data":{"GO:0005737":1,"GO:1990904":1,"GO:0005840":1,"GO:0003735":1,"GO:0006412":1,"EC:":1,"IPR:IPR000307":1,"IPR:IPR020592":1,"IPR:IPR023803":1}}
+```
+
+### Output files
+* [`FAs_equalized.tsv.gz`](intermediary-files#fasequalizedtsvgz) (intermediary file)
+
+
+## `calculate_original_fas`
+### Input files
+* [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
+
+### Helper scripts
+* [`FunctionalAnalysisPeptides.js`](functional-analysis-peptides-js)
+
+### Implementation
+The implementation of this function is completely analog to the one of [`calculate_equalized_fas`](#calculateequalizedfas).
+
+### Output files
+* [`FAs_original.tsv.gz`](intermediary-files#fasequalizedtsvgz) (intermediary file)
+
+
+## `sort_peptides`
