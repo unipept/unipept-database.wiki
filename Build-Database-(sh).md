@@ -351,3 +351,62 @@ The implementation of this function is completely analog to the one of [`calcula
 
 
 ## `sort_peptides`
+### Input files
+* [`peptides_by_original.tsv.gz`](intermediary-files#peptidesbyoriginaltsvgz)
+
+### Helper scripts
+None
+
+### Implementation
+Simply sorts all peptides by peptide ID.
+
+### Output files
+* [`peptides.tsv.gz`](final-output-files#peptidestsvgz) (final output file)
+
+
+## `create_sequence_table`
+### Input files
+* [`LCAs_original.tsv.gz`](intermediary-files#lcasoriginaltsvgz) (intermediary file)
+* [`LCAs_equalized.tsv.gz`](intermediary-files#lcasequalizedtsvgz) (intermediary file)
+* [`FAs_original.tsv.gz`](intermediary-files#fasoriginaltsvgz) (intermediary file)
+* [`FAs_equalized.tsv.gz`](intermediary-files#fasequalizedtsvgz) (intermediary file)
+
+### Helper scripts
+None
+
+### Implementation
+The first starts by creating 4 different FIFO files.
+
+1. **`olcas`**: This temporary FIFO file contains a mapping between peptide sequence IDs and LCA IDs in the case that the amino acids I and L are considered to be different:
+```tsv
+000000000001	1
+000000000002	87882
+000000000003	272568
+000000000004	7227
+000000000006	9606
+000000000007	502779
+```
+
+2. **`elcas`**: Similar to the `olcas` FIFO, but for the case that I and L are considered equal:
+```tsv
+000000000001	1
+000000000002	87882
+000000000003	272568
+000000000005	7227
+000000000006	9606
+000000000007	502779
+```
+
+3. **`ofas`**: This temporary FIFO file contains a mapping between peptide sequence IDs and a functional annotations object (in the case that I and L are considered to be different):
+```tsv
+000000000001	{"num":{"all":17,"EC":17,"GO":17,"IPR":17},"data":{"GO:0004477":14,"GO:0004488":14,"GO:0000105":14,"GO:0009086":14,"GO:0006164":14,"GO:0035999":14,"EC:1.5.1.5":14,"EC:3.5.4.9":14,"IPR:IPR046346":14,"IPR:IPR036291":14,"IPR:IPR000672":14,"IPR:IPR020630":14,"IPR:IPR020867":14,"IPR:IPR020631":14,"GO:0033201":1,"GO:0004373":1,"GO:0009011":1,"GO:0005978":1,"EC:2.4.1.21":1,"IPR:IPR001296":1,"IPR:IPR011835":1,"IPR:IPR013534":1,"GO:0044219":1,"GO:0039617":1,"GO:0003677":2,"GO:0005525":1,"GO:0003723":1,"GO:0005198":1,"GO:0046740":1,"EC:":2,"IPR:IPR003181":1,"IPR:IPR003182":1,"IPR:IPR029053":1,"GO:0000428":1,"GO:0001216":1,"GO:0016779":1,"GO:0016987":1,"GO:0006352":1,"GO:0009399":1,"IPR:IPR000394":1,"IPR:IPR007046":1,"IPR:IPR007634":1,"IPR:IPR038709":1}}
+000000000002	{"num":{"all":2,"EC":2,"GO":2,"IPR":2},"data":{"GO:0004477":2,"GO:0004488":2,"GO:0000105":2,"GO:0009086":2,"GO:0006164":2,"GO:0035999":2,"EC:1.5.1.5":2,"EC:3.5.4.9":2,"IPR:IPR046346":2,"IPR:IPR036291":2,"IPR:IPR000672":2,"IPR:IPR020630":2,"IPR:IPR020867":2,"IPR:IPR020631":2}}
+```
+
+4. **`efas`**: Similar to the `ofas` FIFO, but for the case that I and L are considered equal:
+```tsv
+000000000001	{"num":{"all":17,"EC":17,"GO":17,"IPR":17},"data":{"GO:0004477":14,"GO:0004488":14,"GO:0000105":14,"GO:0009086":14,"GO:0006164":14,"GO:0035999":14,"EC:1.5.1.5":14,"EC:3.5.4.9":14,"IPR:IPR046346":14,"IPR:IPR036291":14,"IPR:IPR000672":14,"IPR:IPR020630":14,"IPR:IPR020867":14,"IPR:IPR020631":14,"GO:0033201":1,"GO:0004373":1,"GO:0009011":1,"GO:0005978":1,"EC:2.4.1.21":1,"IPR:IPR001296":1,"IPR:IPR011835":1,"IPR:IPR013534":1,"GO:0044219":1,"GO:0039617":1,"GO:0003677":2,"GO:0005525":1,"GO:0003723":1,"GO:0005198":1,"GO:0046740":1,"EC:":2,"IPR:IPR003181":1,"IPR:IPR003182":1,"IPR:IPR029053":1,"GO:0000428":1,"GO:0001216":1,"GO:0016779":1,"GO:0016987":1,"GO:0006352":1,"GO:0009399":1,"IPR:IPR000394":1,"IPR:IPR007046":1,"IPR:IPR007634":1,"IPR:IPR038709":1}}
+000000000002	{"num":{"all":2,"EC":2,"GO":2,"IPR":2},"data":{"GO:0004477":2,"GO:0004488":2,"GO:0000105":2,"GO:0009086":2,"GO:0006164":2,"GO:0035999":2,"EC:1.5.1.5":2,"EC:3.5.4.9":2,"IPR:IPR046346":2,"IPR:IPR036291":2,"IPR:IPR000672":2,"IPR:IPR020630":2,"IPR:IPR020867":2,"IPR:IPR020631":2}}
+```
+
+
