@@ -141,6 +141,9 @@ The most important of these is the `peptides.tsv.gz` file, which contains a list
 * [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
 * [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
 
+##### Helper scripts
+None
+
 ##### Implementation
 This function starts by creating two FIFO files and writing data to them:
 
@@ -175,3 +178,62 @@ AAAAA	32037
 
 ##### Output files
 * [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
+
+
+#### `join_original_pepts_and_entries`
+##### Input files
+* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+* [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
+
+##### Helper scripts
+None
+
+##### Implementation
+This function is very similar to [`join_equalized_pepts_and_entries`](#joinequalizedpeptsandentries), but joins the original peptide sequences (where I and L are considered to be different) with NCBI taxa IDs (instead of the equalized peptide sequences).
+
+##### Output files
+* [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonoriginaltsvgz) (intermediary file)
+
+
+#### `number_sequences`
+##### Input files
+* [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
+* [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonoriginaltsvgz) (intermediary file)
+
+##### Helper scripts
+None
+
+##### Implementation
+This function starts by creating two FIFO files and writing data to them:
+
+1. **equalized**: By reading in the intermediary file [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz), this function will extract the first column (containing the peptide sequences), sorts them and writes only the unique equalized peptides to `equalized`.
+```tsv
+AAAAA
+AAAAAA
+AAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAQAQATSSYPSALSPGSK
+AAAAAAAAAAAAAAAAGATCLER
+AAAAAAAAAAAAAAAAGVGGMGELGVNGEK
+AAAAAAAAAAAAAAAASAGGK
+AAAAAAAAAAAAAAAGAAGK
+AAAAAAAAAAAAAAAGAGAGAK
+```
+
+2. **original**: By reading in the intermediary file [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz), this function will extract the first column (containing the peptide sequences), sorts them and writes only the unique original peptides to `original`
+
+3. Finally, both these temporary FIFO files are combined and only the unique sequence (over the two files) are kept, alphabetically sorted, numbered and written to the intermediary file [`sequences.tsv.gz`](intermediary-files#sequencestsvgz):
+
+```tsv
+1	AAAAA
+2	AAAAAA
+3	AAAAAAAAA
+4	AAAAAAAAAAAAAAAAAAAAQAQATSSYPSAISPGSK
+5	AAAAAAAAAAAAAAAAAAAAQAQATSSYPSALSPGSK
+6	AAAAAAAAAAAAAAAAGATCLER
+7	AAAAAAAAAAAAAAAAGVGGMGELGVNGEK
+8	AAAAAAAAAAAAAAAASAGGK
+```
+
+##### Output files
+[`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
+
