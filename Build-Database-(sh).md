@@ -1,118 +1,118 @@
 This is the most important script in this repository and orchestrates the complete database construction process.
 All information required to understand what this script consists of and what each step or function does are explained in detail below.
 
-### Variables
+# Variables
 
-#### Sources
+## Sources
 * `DB_TYPES`: An array containing all database types that should be processed by this script.
 * `DB_SOURCES`: An array containing all database URLs that should be processed by this script. The $i$'th URL in this array should correspond with the $i$'th database type provided in the `DB_TYPES` array.
 
-#### Tryptic digest
+## Tryptic digest
 * `PEPTIDE_MIN_LENGTH`: The minimum length (inclusive) for tryptic peptides.
 * `PEPTIDE_MAX_LENGTH`: The maximum length (inclusive) for tryptic peptides.
 
-#### File storage locations
+## File storage locations
 * `OUTPUT_DIR`: Folder in which the final TSV-files should be stored.
 * `INTDIR`: Folder in which intermediate TSV-files should be stored (these are large, will be written once and read multiple times).
 * `TEMP_DIR`: Folder in which temporary files, required by this script, can be stored.
 
-#### System and memory configuration
+## System and memory configuration
 * `JAVA_MEM`: How much memory is one Java-process allowed to use at the same time? Note that up to two Java-processes can be executed simultaneously.
 * `CMD_SORT`: The particular Unix `sort` command that should be used (including relevant options).
 * `CMD_GZIP`: The particular pipe compression command that should be used (including relevant options).
 * `ENTREZ_BATCH_SIZE`: The size of requests that should be used to communicate with Entrez.
 
-#### Resources
+## Resources
 * `TAXON_URL`: URL of a NCBI taxon dump that adheres to the file format described [here](input-files#ncbi).
 * `EC_CLASS_URL`: URL of a file with a listing of EC-numbers on the `class`, `subclass` and `subsubclass` level (including their associated name). Must adhere to the file format described [here](input-files#enzclasstxt).
 * `EC_NUMBER_URL`: URL of a file with a listing of EC-numbers on the deepest level of the ontology. Must adhere to the file format described [here](input-files#enzymedat).
 * `GO_TERM_URL`: URL of a file with all GO-terms.
 * `INTERPRO_URL`: URL of a file with all InterPro-entries. 
 
-### Functions
+# Functions
 
-#### `create_taxon_tables`
-##### Input files
+## `create_taxon_tables`
+### Input files
 * [`taxdmp.zip`](input-files#ncbi)
   * [`names.dmp`](input-files#namesdmp)
   * [`nodes.dmp`](input-files#nodesdmp)
 
-##### Helper scripts
+### Helper scripts
 None
 
-##### Implementation
+### Implementation
 Downloads a dump containing all NCBI taxa identifiers (including associated names and ranks) and converts these to two final output tables ([`taxons.tsv.gz`](final-output-files#taxonstsvgz) and [`lineages.tsv.gz`](final-output-files#lineagestsvgz)).
 
-##### Output
+### Output
 * [`taxons.tsv.gz`](final-output-files#taxonstsvgz) (final output file)
 * [`lineages.tsv.gz`](final-output-files#lineagestsvgz) (final output file)
 
-#### `download_and_convert_all_sources`
-##### Input files
+## `download_and_convert_all_sources`
+### Input files
 None
 
-##### Helper scripts
+### Helper scripts
 * [XmlToTabConverter.jar](xml-to-tab-converter-jar)
 * [WriteToChunk.js](write-to-chunk-js)
 
-##### Implementation
+### Implementation
 This function will check if a valid Unipept index already exists for each of the provided database types (and URLs).
 If this is not the case, a new index will be created for each new database.
 
 The function checks the cache E-Tag that is present on the database source URL in order to detect if the current version of the database is outdated.
 
-##### Output
+### Output
 For each of the input database types (and URLs), the function will create a matching reusable [Unipept Database Index](unipept-database-index) folder.
 
 
-#### `create_tables_and_filter`
+## `create_tables_and_filter`
 This function simply chains [`filter_sources_by_taxa`](#filter-sources-by-taxa) and [`create_most_tables`](#create-most-tables) together.
 
 
-#### `filter_sources_by_taxa`
-##### Input files
+## `filter_sources_by_taxa`
+### Input files
 * [Unipept Database Index](unipept-database-index)
 
-##### Helper scripts
+### Helper scripts
 * [`filter_taxa.sh`](filter-taxa-sh)
 
-##### Implementation
+### Implementation
 This function will reproduce all proteins from the input Unipept Database Index on `stdout` that are associated with one of the taxa that are provided by the `TAXA` variable.
 Note that proteins associated with a taxon that is a child of one of the `TAXA` variables will also be kept in the output.
 
-##### Output
+### Output
 * **`stdout`**: Produces a TSV on `stdout` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
 
 
-#### `create_most_tables`
-##### Input files
+## `create_most_tables`
+### Input files
 * **`stdin`**: Reads a TSV from `stdin` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
 * [`taxons.tsv.gz`](final-output-files#taxonstsvgz) (final output file)
  
-##### Helper scripts
+### Helper scripts
 * [`TaxonsUniprots2Tables.jar`](taxons-uniprots-2-tables-jar)
 
-##### Implementation
+### Implementation
 This function reads in all protein data from `stdout` and passes it onto the helper program listed above.
 After parsing the TSV from the input, `TaxonsUniprots2Tables.jar` will generate a collection of compressed TSV-files that will be used further along this script.
 The most important of these is the `peptides.tsv.gz` file, which contains a list of all tryptic peptides that are the result of the in-silico tryptic digest that is performed by `TaxonsUniprots2Tables.jar`.
 
-##### Output files
+### Output files
 * [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
 * [`ec_cross_references.tsv.gz`](final-output-files#eccrossreferencestsvgz) (final output file)
 * [`go_cross_references.tsv.gz`](final-output-files#gocrossreferencestsvgz) (final output file)
 * [`interpro_cross_references.tsv.gz`](final-output-files#interprocrossreferencestsvgz) (final output file)
 * [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
 
-#### `join_equalized_pepts_and_entries`
-##### Input files
+## `join_equalized_pepts_and_entries`
+### Input files
 * [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
 * [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
 
-##### Helper scripts
+### Helper scripts
 None
 
-##### Implementation
+### Implementation
 This function starts by creating two FIFO files and writing data to them:
 
 1. **peptides_eq**: By reading in the intermediary file [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) and extracting only the equalized peptide sequence and the associated UniProt entry ID, we end up with this data for `peptides_eq` (each line consists of the UniProt entry ID and equalized peptide sequence):
@@ -144,34 +144,34 @@ AAAAA	31716
 AAAAA	32037
 ```
 
-##### Output files
+### Output files
 * [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
 
 
-#### `join_original_pepts_and_entries`
-##### Input files
+## `join_original_pepts_and_entries`
+### Input files
 * [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
 * [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
 
-##### Helper scripts
+### Helper scripts
 None
 
-##### Implementation
+### Implementation
 This function is very similar to [`join_equalized_pepts_and_entries`](#joinequalizedpeptsandentries), but joins the original peptide sequences (where I and L are considered to be different) with NCBI taxa IDs (instead of the equalized peptide sequences).
 
-##### Output files
+### Output files
 * [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonoriginaltsvgz) (intermediary file)
 
 
-#### `number_sequences`
-##### Input files
+## `number_sequences`
+### Input files
 * [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz) (intermediary file)
 * [`aa_sequence_taxon_original.tsv.gz`](intermediary-files#aasequencetaxonoriginaltsvgz) (intermediary file)
 
-##### Helper scripts
+### Helper scripts
 None
 
-##### Implementation
+### Implementation
 This function starts by creating two FIFO files and writing data to them:
 
 1. **equalized**: By reading in the intermediary file [`aa_sequence_taxon_equalized.tsv.gz`](intermediary-files#aasequencetaxonequalizedtsvgz), this function will extract the first column (containing the peptide sequences), sorts them and writes only the unique equalized peptides to `equalized`.
@@ -202,5 +202,5 @@ AAAAAAAAAAAAAAAGAGAGAK
 8	AAAAAAAAAAAAAAAASAGGK
 ```
 
-##### Output files
+### Output files
 [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
