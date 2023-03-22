@@ -106,10 +106,11 @@ This function simply chains [`filter_sources_by_taxa`](#filter-sources-by-taxa) 
 * [Unipept Database Index](unipept-database-index)
 
 ##### Helper scripts
-* [`filter_taxa.sh`](#filter-taxa-sh)
+* [`filter_taxa.sh`](filter-taxa-sh)
 
 ##### Implementation
-This function will produce a list of all 
+This function will reproduce all proteins from the input Unipept Database Index on `stdout` that are associated with one of the taxa that are provided by the `TAXA` variable.
+Note that proteins associated with a taxon that is a child of one of the `TAXA` variables will also be kept in the output.
 
 ##### Output
 * **`stdout`**: Produces a TSV on `stdout` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
@@ -118,4 +119,22 @@ This function will produce a list of all
 #### `create_most_tables`
 ##### Input files
 * **`stdin`**: Reads a TSV from `stdin` containing one protein per line, according to the format described [here](unipept-database-index#chunk-structure).
+* [`taxons.tsv.gz`](final-output-files#taxonstsvgz)
+
+##### Helper scripts
+* [`TaxonsUniprots2Tables.jar`](taxons-uniprots-2-tables-jar)
+
+##### Implementation
+This function reads in all protein data from `stdout` and passes it onto the helper program listed above.
+After parsing the TSV from the input, `TaxonsUniprots2Tables.jar` will generate a collection of compressed TSV-files that will be used further along this script.
+The most important of these is the `peptides.tsv.gz` file, which contains a list of all tryptic peptides that are the result of the in-silico tryptic digest that is performed by `TaxonsUniprots2Tables.jar`.
+
+##### Output files
+* [`uniprot_entries.tsv.gz`](final-output-files#uniprotentriestsvgz) (final output file)
+* [`ec_cross_references.tsv.gz`](final-output-files#eccrossreferencestsvgz) (final output file)
+* [`go_cross_references.tsv.gz`](final-output-files#gocrossreferencestsvgz) (final output file)
+* [`interpro_cross_references.tsv.gz`](final-output-files#interprocrossreferencestsvgz) (final output file)
+* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+
+### `join_equalized_pepts_and_entries`
 
