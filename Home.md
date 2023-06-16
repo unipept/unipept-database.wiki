@@ -6,6 +6,8 @@ The construction of the Unipept Database is performed by invoking the `build_dat
 This script resides in the `scripts` folder of this repository and can be started from the command line on a server, on your local machine or in a Docker container.
 Example implementations for such a Docker container can be found in [this repository](https://github.com/unipept/docker-images).
 
+Guides on how to construct the database and deploy it, can be found on the main [Unipept Wiki](https://github.com/unipept/unipept/wiki#unipept-database).
+
 On completion, the `build_database.sh` script will produce a list of compressed TSV-files that contain all data that subsequently needs to be fed into a relational database management system (such as MySQL or PostgreSQL).
 All information on this wiki serves as an extensive reference for the output format of each of these files, and how the database construction process works internally.
 
