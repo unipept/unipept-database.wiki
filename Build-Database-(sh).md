@@ -338,7 +338,7 @@ The implementation of this function is completely analog to the one of [`substit
 
 ## `calculate_original_fas`
 ### Input files
-* [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
+* [`peptides_by_original.tsv.gz`](intermediary-files#peptidesbyoriginaltsvgz) (intermediary file)
 
 ### Helper scripts
 * [`FunctionalAnalysisPeptides.js`](functional-analysis-peptides-js)
