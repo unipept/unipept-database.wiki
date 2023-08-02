@@ -291,7 +291,7 @@ None
 
 ## `substitute_original_aas`
 ### Input files
-* [`peptides.tsv.gz`](intermediary-files#peptidestsvgz) (intermediary file)
+* [`peptides_by_equalized.tsv.gz`](intermediary-files#peptidesbyequalizedtsvgz) (intermediary file)
 * [`sequences.tsv.gz`](intermediary-files#sequencestsvgz) (intermediary file)
 
 ### Helper scripts
