@@ -1,6 +1,42 @@
 This is the most important script in this repository and orchestrates the complete database construction process.
 All information required to understand what this script consists of and what each step or function does are explained in detail below.
 
+# Running the script (and building the database)
+> [!IMPORTANT]  
+> Make sure to always pull the latests code changes from the `main` branch of this repository before running any of the commands below.
+
+## For the suffix array
+Unipept's suffix array, which can be found in the [unipept-index](https://github.com/unipept/unipept-index) repository is what currently powers the metaproteomics analysis performed by Unipept (and the Unipept API). Since the suffix array also works for non-tryptic peptides (in contrast to the traditional API that was written in Ruby, and that is used by the Unipept Desktop app), we no longer need to perform an in-silico tryptic digest of all proteins in UniProtKB. This significantly shortens the runtime for parsing and converting new releases of the UniProtKB database.
+
+Building the files for the suffix array is as simple as running this command from the root of the `unipept-database` repository. The paths in this example command are configured for use on the Unipept API-servers, but can easily be interchanged:
+
+```
+./scripts/build_database.sh -i "/mnt/data/unipept-index" -d "/mnt/data/unipept-temp" -m "64G" "suffix-array" "swissprot,trembl" "https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.xml.gz, https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/uniprot_trembl.xml.gz" "/mnt/data/uniprot-2025-01/tables"
+```
+
+> [!NOTE]
+> This command requires the following directories to already be created and must be writeable by the current user:
+> * `/mnt/data/unipept-index`
+> * `/mnt/data/unipept-temp`
+> * `/mnt/data/uniprot-2025-01/tables`
+>
+> Please note that at least 1TiB of free space should be available on the filesystem to which this data will be stored.
+
+After running this command, the following files should've been generated:
+
+* `/mnt/data/uniprot-2025-01/tables/uniprot_entries.tsv.lz4`
+* `/mnt/data/uniprot-2025-01/tables/taxons.tsv.lz4`
+* `/mnt/data/uniprot-2025-01/tables/lineages.tsv.lz4`
+* `/mnt/data/uniprot-2025-01/tables/interpro_entries.tsv.lz4`
+* `/mnt/data/uniprot-2025-01/tables/go_terms.tsv.lz4`
+* `/mnt/data/uniprot-2025-01/tables/ec_numbers.tsv.lz4`
+
+## For the static-database
+
+## For the traditional MySQL-database
+
+## For UMGAP (Unipept MetaGenomics Pipeline)
+
 # Variables
 
 ## Sources
