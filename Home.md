@@ -4,8 +4,6 @@ This repository contains all code that orchestrates the construction and structu
 # Guides
 * [Building the database](https://github.com/unipept/unipept-database/wiki/Building-the-database)
 
-# 
-
 # Scripts
 ## build_database.sh
 ### Usage
