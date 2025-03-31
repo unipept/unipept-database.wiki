@@ -1,5 +1,4 @@
-This is the most important script in this repository and orchestrates the complete database construction process.
-All information required to understand what this script consists of and what each step or function does are explained in detail below.
+In order to start constructing all `tsv`-files required for Unipept, you can follow the instructions in this guide.
 
 # Running the script (and building the database)
 > [!IMPORTANT]  
@@ -32,11 +31,16 @@ After running this command, the following files should've been generated:
 * `/mnt/data/uniprot-2025-01/tables/ec_numbers.tsv.lz4`
 
 ## For the static-database
+Coming soon!
 
 ## For the traditional MySQL-database
+Coming soon!
 
 ## For UMGAP (Unipept MetaGenomics Pipeline)
+Coming soon!
 
+# Configuration options and variables for `build_database.sh`
+##
 # Variables
 
 ## Sources
