@@ -32,8 +32,8 @@ After successful execution, this script generates the following files that can b
 
 ## Running the script
 > [!IMPORTANT]  
-> Make sure to always pull the latests code changes from the `main` branch of this repository before running any of the commands below.
-> PS: Since a lot of the commands in this guide can take several hours to complete, it's recommended to run these in a `screen` session.
+> * Make sure to always pull the latests code changes from the `main` branch of this repository before running any of the commands below.
+> * Since a lot of the commands in this guide can take several hours to complete, it's recommended to run these in a `screen` session.
 
 Unipept's suffix array, which can be found in the [unipept-index](https://github.com/unipept/unipept-index) repository is what currently powers the metaproteomics analysis performed by Unipept (and the Unipept API). 
 Since the suffix array also works for non-tryptic peptides (in contrast to the traditional API that was written in Ruby, and that is used by the Unipept Desktop app), we no longer need to perform an in-silico tryptic digest of all proteins in UniProtKB. 
