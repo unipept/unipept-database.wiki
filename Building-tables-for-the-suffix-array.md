@@ -61,12 +61,12 @@ Building the files for the suffix array is as simple as running this command fro
 
 After running this command, the following files should've been generated:
 
-* `/mnt/data/${uniprot_version}/tables/uniprot_entries.tsv.lz4`
-* `/mnt/data/${uniprot_version}/tables/taxons.tsv.lz4`
-* `/mnt/data/${uniprot_version}/tables/lineages.tsv.lz4`
-* `/mnt/data/${uniprot_version}/tables/interpro_entries.tsv.lz4`
-* `/mnt/data/${uniprot_version}/tables/go_terms.tsv.lz4`
-* `/mnt/data/${uniprot_version}/tables/ec_numbers.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/uniprot_entries.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/taxons.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/lineages.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/interpro_entries.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/go_terms.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/ec_numbers.tsv.lz4`
 
 In order to continue building the Unipept Index (suffix array) itself, head over to the instructions on the [Unipept Index wiki](https://github.com/unipept/unipept-index/wiki/Building-the-suffix-array).
 
