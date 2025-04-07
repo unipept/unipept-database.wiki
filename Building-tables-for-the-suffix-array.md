@@ -67,6 +67,7 @@ After running this command, the following files should've been generated:
 * `/mnt/data/uniprot-${uniprot_version}/tables/interpro_entries.tsv.lz4`
 * `/mnt/data/uniprot-${uniprot_version}/tables/go_terms.tsv.lz4`
 * `/mnt/data/uniprot-${uniprot_version}/tables/ec_numbers.tsv.lz4`
+* `/mnt/data/uniprot-${uniprot_version}/tables/reference_proteomes.tsv.lz4`
 
 In order to continue building the Unipept Index (suffix array) itself, head over to the instructions on the [Unipept Index wiki](https://github.com/unipept/unipept-index/wiki/Building-the-suffix-array).
 
