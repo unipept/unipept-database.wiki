@@ -5,18 +5,37 @@ This repository contains all code that orchestrates the construction and structu
 * [Building tables for the suffix array](https://github.com/unipept/unipept-database/wiki/Building-tables-for-the-suffix-array)
 * [Building the UMGAP indexes](https://github.com/unipept/unipept-database/wiki/Building-the-UMGAP-indexes)
 
-# Helper scripts
-> [!WARNING]
-> The list below is currently outdated and will be updated soon.
+# Rust Utils Workspace
 
-Since `build_database.sh` is a shell-script that has a very complex task to adhere to, we have developed a list of helper scripts (either written in Java or JavaScript) that are invoked by the main script and that each have a very specific function.
-Below you can find a list of all of the helper scripts (that reside in the `scripts/helper_scripts` folder) and what input they require and what output they produce.
+Since `generate_sa_tables.sh` and `generate_umgap_tables.sh` are shell-scripts that have a very complex task to adhere to, we have developed a list of helper tools (written in Rust) that are invoked by the main script and that each have a very specific function.
+This Rust workspace consists of a collection of libraries and executables, and serves as a toolkit for parsing and transforming datasets from sources like UniProt and NCBI. Below you can find an overview of all utilities (that reside in the `rust-utils` workspace).
 
-* [LineagesSequencesTaxons2LCAs.jar](lineages-sequences-taxons-2-lcas-jar)
-* [NamesNodes2TaxonsLineages.jar](names-nodes-2-taxons-lineages-jar)
-* [TaxonsUniprots2Tables.jar](taxons-uniprots-2-tables-jar)
-* [XmlToTabConverter.jar](xml-to-tab-converter-jar)
-* [FunctionalAnalysisPeptides.js](functional-analysis-peptides-js)
-* [TaxaByChunk.js](taxa-by-chunk-js)
-* [WriteToChunk.js](write-to-chunk-js)
-* [filter_taxa.sh](filter-taxa-sh)
+## Structure
+The workspace includes:
+
+### 📚 Libraries
+- [`dat-parser`](./dat-parser/README.md): Parses UniProt `.dat` files to extract relevant metadata and annotations.
+- `tables-generator`: Converts parsed data into tables for SA or database construction.
+- `ncbi`: Provides some NCBI-specific structs for taxa and their current ranks. If NCBI updates 
+their ranks, only this library will need to be updated.
+- `utils`: Shared utility functions and helper tools used across the pipeline.
+
+### ⚙️ Executables
+- `function-calculator`: Performs functional aggregation of sequences.
+- `lca-calculator`: Computes the Lowest Common Ancestor (LCA) for taxonomic entries.
+- `taxdmp-parser`: Parses NCBI `taxdump` files.
+- `uniprot-parser`: Parses UniProt `dat` files and returns structured entry data.
+- `uniprot-parser-tryptic`: Parses UniProt `dat` files and returns structured entry and (tryptic) sequence data.
+
+## 🛠️ Building the Workspace
+To build everything in this workspace:
+```sh
+cargo build --release
+```
+
+### Build a Specific Package
+From the root directory, run:
+```sh
+cargo build -p <package_name>
+```
+Replace `<package_name>` with the name of any crate, such as `dat-parser`.
