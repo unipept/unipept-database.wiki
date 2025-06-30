@@ -4,6 +4,8 @@ This repository contains all code that orchestrates the construction and structu
 # Guides
 * [Building tables for the suffix array](https://github.com/unipept/unipept-database/wiki/Building-tables-for-the-suffix-array)
 * [Building the UMGAP indexes](https://github.com/unipept/unipept-database/wiki/Building-the-UMGAP-indexes)
+* [Set up and configure OpenSearch](https://github.com/unipept/unipept-database/wiki/Setup-and-configure-OpenSearch)
+* [Build and import protein metadata into OpenSearch](#)
 
 # Rust Utils Workspace
 
