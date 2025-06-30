@@ -1,6 +1,6 @@
 Most information for the Unipept API is loaded into memory by the executable itself.
 However, the protein metadata is too large to comfortably fit into memory and is therefor stored in an OpenSearch instance that's automatically accessed by the Unipept API.
-This guide explains how OpenSearch can be installed and configured (in part 1), and how the protein metadata is generated and imported into OpenSearch (part 2).
+This guide explains how OpenSearch can be installed and configured.
 
 # Installing OpenSearch on a Ubuntu server
 First, you need to install OpenSearch through the apt repository on the server.
@@ -22,6 +22,7 @@ echo "deb [signed-by=/usr/share/keyrings/opensearch-release-keyring] https://art
 ```
 
 **Install OpenSearch**
+
 You will probably see an error that the root password has not been set, and that OpenSearch cannot be started because of that.
 This error can be ignored and will be fixed later.
 
@@ -38,6 +39,11 @@ sudo rm -rf /usr/share/opensearch/plugins/opensearch-security
 **Start OpenSearch**
 ```sh
 sudo systemctl start opensearch
+```
+
+**Make sure that OpenSearch automatically starts with the server**
+```sh
+sudo systemctl enable opensearch
 ```
 
 **Test OpenSearch to see if it's running correctly**
@@ -68,3 +74,78 @@ This should return something like this if OpenSearch is running correctly:
 ```
 
 # Moving data to another drive
+In the case of Unipept, it is typically required to change the default data location of OpenSearch (since our servers have a small boot drive, but a large data drive).
+This section of the guide explains how OpenSearch can be configured to use another drive for its data storage.
+
+**Temporary stop OpenSearch**
+```sh
+sudo systemctl stop opensearch
+```
+
+**Make a new data directory on another drive (`/mnt/ssd` in this case)**
+```sh
+sudo mkdir -p /mnt/ssd/opensearch-data
+```
+
+**Set permissions for the new data dir**
+```sh
+sudo chown opensearch:opensearch /mnt/ssd/opensearch-data
+```
+
+**Move data from the old location to the new one**
+```sh
+sudo rsync -av /var/lib/opensearch/ /mnt/ssd/opensearch-data/
+```
+
+**The old data can be removed now**
+```sh
+sudo rm -rf /var/lib/opensearch
+```
+
+**Set file permissions for new data dir**
+```sh
+sudo chmod 750 /mnt/ssd/opensearch-data
+```
+
+**Configure OpenSearch for new data dir**
+
+Open the configuration file.
+
+```sh
+sudo nano /etc/opensearch/opensearch.yml
+```
+
+Update this file by changing the following values:
+
+```
+path.data: /mnt/ssd/opensearch-data
+```
+
+**Start OpenSearch again**
+```sh
+sudo systemctl start opensearch
+```
+
+# Configuring the memory limit of OpenSearch
+By default, OpenSearch is configured to only use a maximum of 1GiB of memory during its operation.
+However, in our use case, this is far too low.
+In this section, we explain how the memory limit of OpenSearch can be increased.
+
+**Open the `jvm.options` configuration file**
+```sh
+sudo nano /etc/opensearch/jvm.options
+```
+
+**Update the memory config values**
+
+Change the value for `-Xms1g` and `Xmx1g` to something higher (40GiB in this case).
+
+```sh
+-Xms40g
+-Xmx40g
+```
+
+**Restart OpenSearch**
+```sh
+sudo systemctl restart opensearch
+```
