@@ -1,5 +1,7 @@
 After you've successfully set up and configured OpenSearch, it's time to start generating the protein metadata and importing it into the running OpenSearch instance.
 
+# Importing proteins into OpenSearch
+
 **Build protein metadata**
 
 Follow the information in [this guide](https://github.com/unipept/unipept-database/wiki/Building-tables-for-the-suffix-array) to start building all protein metadata (and other data) for Unipept.
