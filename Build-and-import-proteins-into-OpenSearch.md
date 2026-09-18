@@ -17,14 +17,13 @@ screen -S "opensearch"
 **Import data in OpenSearch**
 
 > [!WARNING]  
-> This will delete all data that's currently present in the OpenSearch instance and replace it with the most recent data.
+> This drops the `uniprot_entries` index and fills it with the most recent data. Other indices on the instance are not touched.
 
 Make sure that you've cloned the `unipept-database` repository (which you also needed for the previous step).
-Navigate to the `unipept-database/scripts` directory and run the `initialize_opensearch.sh` script.
+Run the `opensearch/load.sh` script with the `uniprot_entries.tsv.lz4` file from the previous step.
 
 ```sh
-cd "unipept-database/scripts"
-./initialize_opensearch.sh
+./unipept-database/opensearch/load.sh --uniprot-entries /path/to/uniprot_entries.tsv.lz4
 ```
 
 This step might take several hours to complete, press `CTRL + A`, followed by `CTRL + D` to exit the screen session.
