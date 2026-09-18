@@ -1,8 +1,8 @@
-In order to generate the index input files that are required for the UMGAP pipeline to run, you can use the `./scripts/generate_umgap_tables.sh`.
+In order to generate the index input files that are required for the UMGAP pipeline to run, you can use the `./pipelines/umgap/build.sh`.
 
 ## Usage
 ```sh
-Usage: ./scripts/generate_umgap_tables.sh <mode> [OPTIONS]
+Usage: ./pipelines/umgap/build.sh <mode> [OPTIONS]
 ```
 
 ### Supported modes
@@ -34,8 +34,8 @@ Usage: ./scripts/generate_umgap_tables.sh <mode> [OPTIONS]
 
 ### Examples
 ```sh
-./scripts/generate_umgap_tables.sh kmer --database-sources swissprot,trembl --output-dir /path/to/output --kmer-length 7
-./scripts/generate_umgap_tables.sh tryptic --database-sources swissprot --output-dir /path/to/output --min-peptide-length 6 --max-peptide-length 30
+./pipelines/umgap/build.sh kmer --database-sources swissprot,trembl --output-dir /path/to/output --kmer-length 7
+./pipelines/umgap/build.sh tryptic --database-sources swissprot --output-dir /path/to/output --min-peptide-length 6 --max-peptide-length 30
 ```
 
 ## Output

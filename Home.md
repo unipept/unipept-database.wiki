@@ -9,8 +9,8 @@ This repository contains all code that orchestrates the construction and structu
 
 # Rust Utils Workspace
 
-Since `generate_sa_tables.sh` and `generate_umgap_tables.sh` are shell-scripts that have a very complex task to adhere to, we have developed a list of helper tools (written in Rust) that are invoked by the main script and that each have a very specific function.
-This Rust workspace consists of a collection of libraries and executables, and serves as a toolkit for parsing and transforming datasets from sources like UniProt and NCBI. Below you can find an overview of all utilities (that reside in the `rust-utils` workspace).
+Since `pipelines/suffix-array/build.sh` and `pipelines/umgap/build.sh` are shell-scripts that have a very complex task to adhere to, we have developed a list of helper tools (written in Rust) that are invoked by the main script and that each have a very specific function.
+This Rust workspace consists of a collection of libraries and executables, and serves as a toolkit for parsing and transforming datasets from sources like UniProt and NCBI. Below you can find an overview of all utilities (the crates in the `crates/` directory of the workspace).
 
 ## Structure
 The workspace includes:

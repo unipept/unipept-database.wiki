@@ -1,8 +1,8 @@
-In order to generate all input tables (`tsv.lz4` files) required to build the Unipept suffix array, you can use the `./scripts/generate_sa_tables.sh` script.
+In order to generate all input tables (`tsv.lz4` files) required to build the Unipept suffix array, you can use the `./pipelines/suffix-array/build.sh` script.
 
 ## Usage
 ```sh
-Usage: ./scripts/generate_sa_tables.sh [OPTIONS]
+Usage: ./pipelines/suffix-array/build.sh [OPTIONS]
 ```
 
 ### Required config values
@@ -15,8 +15,8 @@ Usage: ./scripts/generate_sa_tables.sh [OPTIONS]
 
 ### Examples
 ```sh
-./scripts/generate_sa_tables.sh --database-sources swissprot,trembl --output-dir /path/to/output
-./scripts/generate_sa_tables.sh --database-sources swissprot --output-dir /path/to/output --temp-dir /custom/tmp
+./pipelines/suffix-array/build.sh --database-sources swissprot,trembl --output-dir /path/to/output
+./pipelines/suffix-array/build.sh --database-sources swissprot --output-dir /path/to/output --temp-dir /custom/tmp
 ```
 
 ## Output
@@ -49,7 +49,7 @@ export uniprot_version=2025-01
 Building the files for the suffix array is as simple as running this command from the root of the `unipept-database` repository. The paths in this example command are configured for use on the Unipept API-servers, but can easily be interchanged:
 
 ```
-./scripts/generate_sa_tables.sh --database-sources swissprot,trembl --output-dir "/mnt/data/${uniprot_version}/tables" --temp-dir "/mnt/data/unipept-temp"
+./pipelines/suffix-array/build.sh --database-sources swissprot,trembl --output-dir "/mnt/data/${uniprot_version}/tables" --temp-dir "/mnt/data/unipept-temp"
 ```
 
 > [!NOTE]
