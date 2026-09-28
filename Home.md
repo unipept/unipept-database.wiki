@@ -4,9 +4,9 @@ This repository contains all code that orchestrates the construction and structu
 # Deploying a database
 
 How a UniProtKB release reaches the Unipept API, written as run sheets to follow step by step. The
-scripts are in [`.deploy/`](https://github.com/unipept/unipept-database/tree/master/.deploy), and
+scripts are in [`.deploy/`](https://github.com/unipept/unipept-database/tree/main/.deploy), and
 their reference documentation is
-[`.deploy/README.md`](https://github.com/unipept/unipept-database/blob/master/.deploy/README.md).
+[`.deploy/README.md`](https://github.com/unipept/unipept-database/blob/main/.deploy/README.md).
 
 * [Releasing a new database](Releasing-a-new-database) — build it, put it on every API server,
   switch the API to it, clean up, go back
@@ -36,7 +36,7 @@ This Rust workspace consists of a collection of libraries and executables, and s
 The workspace includes:
 
 ### 📚 Libraries
-- [`dat-parser`](https://github.com/unipept/unipept-database/blob/master/crates/dat-parser/README.md): Parses UniProt `.dat` files to extract relevant metadata and annotations.
+- [`dat-parser`](https://github.com/unipept/unipept-database/blob/main/crates/dat-parser/README.md): Parses UniProt `.dat` files to extract relevant metadata and annotations.
 - `tables-generator`: Converts parsed data into tables for SA or database construction.
 - `ncbi`: Provides some NCBI-specific structs for taxa and their current ranks. If NCBI updates 
 their ranks, only this library will need to be updated.

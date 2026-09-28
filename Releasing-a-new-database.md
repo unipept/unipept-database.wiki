@@ -34,7 +34,7 @@ and an index of its own. Only two things switch the API to it, and they are sepa
 | `opensearch/activate.sh` | `/opt/unipept-database/opensearch/` on every host | `unipept` |
 
 Everything but `.deploy/opensearch/install.sh` refuses to run as root. Their reference
-documentation is [`.deploy/README.md`](https://github.com/unipept/unipept-database/blob/master/.deploy/README.md);
+documentation is [`.deploy/README.md`](https://github.com/unipept/unipept-database/blob/main/.deploy/README.md);
 this page does not repeat it.
 
 The copy and the load each take hours, and a build takes days. Run every step below in `tmux` or
@@ -48,7 +48,7 @@ As `unipept`, in the clone of this repository on the build host:
 
 ```bash
 sudo -iu unipept
-cd ~/unipept-database && git switch master && git pull
+cd ~/unipept-database && git switch main && git pull
 tmux new -s build
 .deploy/build.sh
 ```

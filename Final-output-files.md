@@ -44,7 +44,7 @@ One NCBI taxon per line.
    in `metagenome` or `library`; a species named with a digit (a virus excepted), or ending in
    ` sp.` or ` genomosp.`, or with ` bacterium` in its name; and taxa 28384, 48479 and 1869227.
    The rule is `validate` in
-   [`crates/taxdmp-parser`](https://github.com/unipept/unipept-database/blob/master/crates/taxdmp-parser/src/taxon_list.rs).
+   [`crates/taxdmp-parser`](https://github.com/unipept/unipept-database/blob/main/crates/taxdmp-parser/src/taxon_list.rs).
 
 # lineages.tsv.lz4
 One line per taxon, with its ancestor at every rank.
@@ -52,7 +52,7 @@ One line per taxon, with its ancestor at every rank.
 ## Columns
 1. **taxon_id**: the NCBI taxonomy identifier.
 2. to 29. one column per rank, from `domain` to `forma`, in the order of the `Rank` enum in
-   [`crates/ncbi`](https://github.com/unipept/unipept-database/blob/master/crates/ncbi/src/lib.rs):
+   [`crates/ncbi`](https://github.com/unipept/unipept-database/blob/main/crates/ncbi/src/lib.rs):
    the identifier of the taxon's ancestor at that rank. Negative when that ancestor is not valid,
    `\N` when the lineage has no taxon at that rank.
 

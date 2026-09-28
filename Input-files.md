@@ -20,7 +20,7 @@ The release metalink is where the build reads which UniProtKB release it is buil
 
 Every source can be read from a mirror or a local file instead, by setting its variable before the
 build; a `file://` URL works. The variables and the defaults they replace are in
-[`pipelines/lib/sources.sh`](https://github.com/unipept/unipept-database/blob/master/pipelines/lib/sources.sh).
+[`pipelines/lib/sources.sh`](https://github.com/unipept/unipept-database/blob/main/pipelines/lib/sources.sh).
 For a build through `.deploy/build.sh`, export them in the environment it runs in, or in the
 host's `deploy.conf` as `export UNIPEPT_SWISSPROT_URL=...`: the pipeline runs as a process of its
 own, and only sees variables that are exported.
