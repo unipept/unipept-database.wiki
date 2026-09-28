@@ -1,17 +1,24 @@
-In order to generate all input tables (`tsv.lz4` files) required to build the Unipept suffix array, you can use the `./pipelines/suffix-array/build.sh` script.
+> [!NOTE]
+> To build a database the API serves, use `.deploy/build.sh`, as in
+> [Releasing a new database](Releasing-a-new-database). It runs this pipeline, builds the suffix
+> array from it, and puts the result where the API and the other scripts expect it. This page is the
+> pipeline on its own, for working on it.
+
+`./pipelines/suffix-array/build.sh` generates the tables (`tsv.lz4` files) the Unipept suffix array
+and the API's datastore are built from.
 
 ## Usage
 ```sh
-Usage: ./pipelines/suffix-array/build.sh [OPTIONS]
+./pipelines/suffix-array/build.sh [OPTIONS]
 ```
 
-### Required config values
+### Required options
 * `--output-dir`: Directory to save the output files.
 
-### Optional config values
-* `--database-sources`: Comma-separated list of database sources ('swissprot', 'trembl'), (optional, default: 'swissprot,trembl').
-* `--temp-dir`: Temporary directory for intermediate files (optional, default: '/tmp').
-* `--help`: Prints this help message.
+### Optional options
+* `--database-sources`: Comma-separated list of database sources, `swissprot`, `trembl` or both (default: `swissprot,trembl`).
+* `--temp-dir`: Temporary directory for intermediate files (default: `/tmp`).
+* `--help`: Prints the help message.
 
 ### Examples
 ```sh
@@ -20,7 +27,7 @@ Usage: ./pipelines/suffix-array/build.sh [OPTIONS]
 ```
 
 ## Output
-After successful execution, this script generates the following files that can be used to construct a suffix array:
+In the output directory:
 
 * `uniprot_entries.tsv.lz4`
 * `taxons.tsv.lz4`
@@ -28,46 +35,18 @@ After successful execution, this script generates the following files that can b
 * `interpro_entries.tsv.lz4`
 * `go_terms.tsv.lz4`
 * `ec_numbers.tsv.lz4`
-* `.version`
+* `proteomes.tsv.lz4`
+* `.version`, the UniProtKB release the tables were built from, written as `YYYY.MM`
 
-## Running the script
-> [!IMPORTANT]  
-> * Make sure to always pull the latests code changes from the `main` branch of this repository before running any of the commands below.
-> * Since a lot of the commands in this guide can take several hours to complete, it's recommended to run these in a `screen` session.
+Their contents are described in [Final output files](Final-output-files), and the sources they are
+built from in [Input files](Input-files).
 
-Unipept's suffix array, which can be found in the [unipept-index](https://github.com/unipept/unipept-index) repository is what currently powers the metaproteomics analysis performed by Unipept (and the Unipept API). 
-Since the suffix array also works for non-tryptic peptides (in contrast to the traditional API that was written in Ruby, and that is used by the Unipept Desktop app), we no longer need to perform an in-silico tryptic digest of all proteins in UniProtKB. 
-This significantly shortens the runtime for parsing and converting new releases of the UniProtKB database.
+## Running it
 
-First, for convenience, we export the current UniProtKB database version that we're processing as a variable.
-This makes it easier to create the required directories later on.
+It needs the Rust toolchain the repository pins, and `curl`, `uuidgen`, `pv`, `lz4`, `pigz` and
+`xmllint`; it checks for them when it starts. A full build of Swiss-Prot and TrEMBL takes a long
+time and a lot of disk, about a terabyte for the temporary files, so run it in `tmux` or `screen`,
+with `--temp-dir` on a volume with room.
 
-```sh
-export uniprot_version=2025-01
-```
-
-Building the files for the suffix array is as simple as running this command from the root of the `unipept-database` repository. The paths in this example command are configured for use on the Unipept API-servers, but can easily be interchanged:
-
-```
-./pipelines/suffix-array/build.sh --database-sources swissprot,trembl --output-dir "/mnt/data/${uniprot_version}/tables" --temp-dir "/mnt/data/unipept-temp"
-```
-
-> [!NOTE]
-> This command requires the following directories to already be created and must be writeable by the current user:
-> * `/mnt/data/unipept-temp`
-> * `/mnt/data/${uniprot_version}/tables`
->
-> Please note that at least 1TiB of free space should be available on the filesystem to which this data will be stored.
-
-After running this command, the following files should've been generated:
-
-* `/mnt/data/uniprot-${uniprot_version}/tables/uniprot_entries.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/taxons.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/lineages.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/interpro_entries.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/go_terms.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/ec_numbers.tsv.lz4`
-* `/mnt/data/uniprot-${uniprot_version}/tables/reference_proteomes.tsv.lz4`
-
-In order to continue building the Unipept Index (suffix array) itself, head over to the instructions on the [Unipept Index wiki](https://github.com/unipept/unipept-index/wiki/Building-the-suffix-array).
-
+Every source it downloads can be read from somewhere else, a mirror or a local file, by setting an
+environment variable; see [Input files](Input-files#reading-a-source-from-elsewhere).

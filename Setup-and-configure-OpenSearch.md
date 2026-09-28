@@ -1,151 +1,43 @@
-Most information for the Unipept API is loaded into memory by the executable itself.
-However, the protein metadata is too large to comfortably fit into memory and is therefor stored in an OpenSearch instance that's automatically accessed by the Unipept API.
-This guide explains how OpenSearch can be installed and configured.
+The Unipept API loads most of what it serves into memory itself. The protein metadata is too large
+for that, and is kept in an OpenSearch instance on the same host, which the API queries.
 
-# Installing OpenSearch on a Ubuntu server
-First, you need to install OpenSearch through the apt repository on the server.
-This guide is based on the official installation guide, but slightly tweaked to allow for local access without password (this is safe since the server cannot be accessed from the outside), and to move all data files to a different drive.
+OpenSearch is installed and configured by `.deploy/opensearch/install.sh`, as part of
+[Setting up a database host](Setting-up-a-database-host). Nothing about it is done by hand.
 
-**Install dependencies**
-```sh
-sudo apt-get update && sudo apt-get -y install lsb-release ca-certificates curl gnupg2
+# What the installer sets up
+
+* **The version.** OpenSearch **2.19.0**, from OpenSearch's apt repository, held there so an
+  unrelated `apt-get upgrade` cannot move the host onto a release nothing has been tested against.
+  The pin is `OPENSEARCH_VERSION` in `.deploy/opensearch/version.sh`, and the OpenSearch suite
+  (`tests/run-tests.sh opensearch`) runs the loader against that version.
+* **One node, local only.** `discovery.type: single-node`, bound to `127.0.0.1:9200`, with the
+  security plugin off. The loader and the API both expect no authentication, which is only safe
+  while nothing outside the host can reach the instance: change `--bind` only together with turning
+  the security plugin back on.
+* **No replicas.** A single node has nowhere to put one, and an index that asks for one keeps the
+  cluster yellow. The installer makes zero the default for every index, and removes the replicas of
+  those already there. The query insights plugin's exporter to a local index is off, since it would
+  otherwise create its `top_queries-*` indices with a replica.
+* **Data and logs where they are.** It keeps the `path.data` and `path.logs` the existing
+  configuration names, so data on another volume stays there. `--data-dir` and `--log-dir` point it
+  elsewhere; they do not move what is already there.
+* **The heap.** 4g unless `--heap` says otherwise, and on a later run, what the host already has.
+  It is low on purpose: the API on the same host keeps its index in memory, and sizes that against
+  the memory it can see.
+
+Run it again after changing a setting. A run that changes nothing restarts nothing.
+
+```bash
+sudo .deploy/opensearch/install.sh --heap 8g
+curl -s localhost:9200                          # "number" : "2.19.0"
+curl -s 'localhost:9200/_cluster/health?pretty'  # "status" : "green"
 ```
 
-**Import the public GPG key**
-```sh
-curl -o- https://artifacts.opensearch.org/publickeys/opensearch-release.pgp | sudo gpg --dearmor --batch --yes -o /usr/share/keyrings/opensearch-release-keyring
-```
+# What is in it
 
-**Create APT repository**
-```sh
-echo "deb [signed-by=/usr/share/keyrings/opensearch-release-keyring] https://artifacts.opensearch.org/releases/bundle/opensearch/3.x/apt stable main" | sudo tee /etc/apt/sources.list.d/opensearch-3.x.list
-```
+One index per UniProtKB release, `uniprot_entries-<version>`, and the alias `uniprot_entries`,
+which the API queries and which points at one of them. Loading and switching are described in
+[Build and import proteins into OpenSearch](Build-and-import-proteins-into-OpenSearch).
 
-**Install OpenSearch**
-
-You will probably see an error that the root password has not been set, and that OpenSearch cannot be started because of that.
-This error can be ignored and will be fixed later.
-
-```sh
-sudo apt-get update
-sudo apt-get install -y opensearch
-```
-
-**Remove the security plugin (which disables the required admin password)**
-```sh
-sudo rm -rf /usr/share/opensearch/plugins/opensearch-security
-```
-
-**Start OpenSearch**
-```sh
-sudo systemctl start opensearch
-```
-
-**Make sure that OpenSearch automatically starts with the server**
-```sh
-sudo systemctl enable opensearch
-```
-
-**Test OpenSearch to see if it's running correctly**
-```sh
-curl -X GET http://localhost:9200
-```
-
-This should return something like this if OpenSearch is running correctly:
-
-```
-{
-  "name" : "snowball",
-  "cluster_name" : "opensearch",
-  "cluster_uuid" : "7T2vRFIQSX-ebxXYq76Rhw",
-  "version" : {
-    "distribution" : "opensearch",
-    "number" : "3.1.0",
-    "build_type" : "deb",
-    "build_hash" : "8ff7c6ee924a49f0f59f80a6e1c73073c8904214",
-    "build_date" : "2025-06-21T08:05:38.757936053Z",
-    "build_snapshot" : false,
-    "lucene_version" : "10.2.1",
-    "minimum_wire_compatibility_version" : "2.19.0",
-    "minimum_index_compatibility_version" : "2.0.0"
-  },
-  "tagline" : "The OpenSearch Project: https://opensearch.org/"
-}
-```
-
-# Moving data to another drive
-In the case of Unipept, it is typically required to change the default data location of OpenSearch (since our servers have a small boot drive, but a large data drive).
-This section of the guide explains how OpenSearch can be configured to use another drive for its data storage.
-
-**Temporary stop OpenSearch**
-```sh
-sudo systemctl stop opensearch
-```
-
-**Make a new data directory on another drive (`/mnt/ssd` in this case)**
-```sh
-sudo mkdir -p /mnt/ssd/opensearch-data
-```
-
-**Set permissions for the new data dir**
-```sh
-sudo chown opensearch:opensearch /mnt/ssd/opensearch-data
-```
-
-**Move data from the old location to the new one**
-```sh
-sudo rsync -av /var/lib/opensearch/ /mnt/ssd/opensearch-data/
-```
-
-**The old data can be removed now**
-```sh
-sudo rm -rf /var/lib/opensearch
-```
-
-**Set file permissions for new data dir**
-```sh
-sudo chmod 750 /mnt/ssd/opensearch-data
-```
-
-**Configure OpenSearch for new data dir**
-
-Open the configuration file.
-
-```sh
-sudo nano /etc/opensearch/opensearch.yml
-```
-
-Update this file by changing the following values:
-
-```
-path.data: /mnt/ssd/opensearch-data
-```
-
-**Start OpenSearch again**
-```sh
-sudo systemctl start opensearch
-```
-
-# Configuring the memory limit of OpenSearch
-By default, OpenSearch is configured to only use a maximum of 1GiB of memory during its operation.
-However, in our use case, this is far too low.
-In this section, we explain how the memory limit of OpenSearch can be increased.
-
-**Open the `jvm.options` configuration file**
-```sh
-sudo nano /etc/opensearch/jvm.options
-```
-
-**Update the memory config values**
-
-Change the value for `-Xms1g` and `Xmx1g` to something higher (40GiB in this case).
-
-```sh
--Xms40g
--Xmx40g
-```
-
-**Restart OpenSearch**
-```sh
-sudo systemctl restart opensearch
-```
+A host still set up by the old manual steps is moved with
+[Migrating a host to the new deploy](Migrating-a-host-to-the-new-deploy).

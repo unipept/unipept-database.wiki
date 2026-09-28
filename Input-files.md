@@ -1,8 +1,35 @@
-This page lists all the different files (and file formats) that are being used by the different steps in the database construction process of Unipept's database.
+This page lists the sources `pipelines/suffix-array/build.sh` downloads, and the files it reads
+from them. What it makes of them is described in [Final output files](Final-output-files).
+
+| Source | Downloaded from | Variable to read it from elsewhere |
+| --- | --- | --- |
+| UniProtKB Swiss-Prot | `https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.dat.gz` | `UNIPEPT_SWISSPROT_URL` |
+| UniProtKB TrEMBL | `https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/uniprot_trembl.dat.gz` | `UNIPEPT_TREMBL_URL` |
+| the UniProtKB release | `https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/RELEASE.metalink` | `UNIPEPT_RELEASE_METALINK_URL` |
+| NCBI taxonomy | see [NCBI](#ncbi) | `UNIPEPT_TAXDMP_URL` |
+| EC classes | `https://ftp.expasy.org/databases/enzyme/enzclass.txt` | `UNIPEPT_EC_CLASS_URL` |
+| EC numbers | `https://ftp.expasy.org/databases/enzyme/enzyme.dat` | `UNIPEPT_EC_NUMBER_URL` |
+| GO terms | `http://geneontology.org/ontology/go-basic.obo` | `UNIPEPT_GO_TERM_URL` |
+| InterPro entries | `http://ftp.ebi.ac.uk/pub/databases/interpro/current_release/entry.list` | `UNIPEPT_INTERPRO_URL` |
+| UniProt reference proteomes | `https://rest.uniprot.org/proteomes/stream?fields=upid,organism_id,protein_count&format=tsv&query=reference:true` | `UNIPEPT_REFERENCE_PROTEOME_URL` |
+
+The release metalink is where the build reads which UniProtKB release it is building, written to
+`.version` as `YYYY.MM`.
+
+## Reading a source from elsewhere
+
+Every source can be read from a mirror or a local file instead, by setting its variable before the
+build; a `file://` URL works. The variables and the defaults they replace are in
+[`pipelines/lib/sources.sh`](https://github.com/unipept/unipept-database/blob/master/pipelines/lib/sources.sh).
+For a build through `.deploy/build.sh`, export them in the environment it runs in, or in the
+host's `deploy.conf` as `export UNIPEPT_SWISSPROT_URL=...`: the pipeline runs as a process of its
+own, and only sees variables that are exported.
 
 # NCBI
-The files in this section are all provided by NCBI and can be retrieved from their FTP-server: [https://ftp.ncbi.nih.gov/pub/taxonomy/taxdmp.zip](https://ftp.ncbi.nih.gov/pub/taxonomy/taxdmp.zip).
-The ZIP-file linked above contains more files than the ones listed below, but these are not of interested to our project.
+The taxonomy comes from NCBI's taxonomy dump, a ZIP file of which only the two files below are read.
+The build takes the `taxdmp_v2.zip` attached to the latest release of this repository when there is
+one, and otherwise NCBI's own,
+[https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip).
 
 ## names.dmp
 This file contains all NCBI taxa and their associated name.
@@ -25,7 +52,7 @@ This file contains all NCBI taxa and the associated ranks and lineage (as descri
 
 # EC
 The files in this section are provided by the Enzyme Commission and can be retrieved from the Expasy FTP-server:
-[https://ftp.expasy.org/databases/enzyme](https://ftp.expasy.org/databases/enzymet).
+[https://ftp.expasy.org/databases/enzyme](https://ftp.expasy.org/databases/enzyme).
 
 ## enzclass.txt
 Available at [https://ftp.expasy.org/databases/enzyme/enzclass.txt](https://ftp.expasy.org/databases/enzyme/enzclass.txt).

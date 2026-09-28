@@ -1,11 +1,31 @@
 Welcome to the Unipept Database wiki.
 This repository contains all code that orchestrates the construction and structure of the Unipept Database, a peptide-centric database derived from the UniProtKB-resource which ultimately powers the Unipept metaproteomics analysis platform (see https://unipept.ugent.be).
 
-# Guides
-* [Building tables for the suffix array](https://github.com/unipept/unipept-database/wiki/Building-tables-for-the-suffix-array)
-* [Building the UMGAP indexes](https://github.com/unipept/unipept-database/wiki/Building-the-UMGAP-indexes)
-* [Set up and configure OpenSearch](https://github.com/unipept/unipept-database/wiki/Setup-and-configure-OpenSearch)
-* [Build and import protein metadata into OpenSearch](#)
+# Deploying a database
+
+How a UniProtKB release reaches the Unipept API, written as run sheets to follow step by step. The
+scripts are in [`.deploy/`](https://github.com/unipept/unipept-database/tree/master/.deploy), and
+their reference documentation is
+[`.deploy/README.md`](https://github.com/unipept/unipept-database/blob/master/.deploy/README.md).
+
+* [Releasing a new database](Releasing-a-new-database) — build it, put it on every API server,
+  switch the API to it, clean up, go back
+* [Setting up a database host](Setting-up-a-database-host) — once per host, before its first
+  database
+* [Migrating a host to the new deploy](Migrating-a-host-to-the-new-deploy) — a host that already
+  serves, moved off the old manual setup
+* [When a database deploy goes wrong](When-a-database-deploy-goes-wrong) — symptom, cause, what to
+  do
+
+## Reference
+
+* [Set up and configure OpenSearch](Setup-and-configure-OpenSearch) — what the installer sets up
+* [Build and import proteins into OpenSearch](Build-and-import-proteins-into-OpenSearch) — loading
+  and switching on one host
+* [Building tables for the suffix array](Building-tables-for-the-suffix-array) — the pipeline on its
+  own
+* [Building the UMGAP indexes](Building-the-UMGAP-indexes)
+* [Input files](Input-files) and [Final output files](Final-output-files)
 
 # Rust Utils Workspace
 
@@ -16,7 +36,7 @@ This Rust workspace consists of a collection of libraries and executables, and s
 The workspace includes:
 
 ### 📚 Libraries
-- [`dat-parser`](./dat-parser/README.md): Parses UniProt `.dat` files to extract relevant metadata and annotations.
+- [`dat-parser`](https://github.com/unipept/unipept-database/blob/master/crates/dat-parser/README.md): Parses UniProt `.dat` files to extract relevant metadata and annotations.
 - `tables-generator`: Converts parsed data into tables for SA or database construction.
 - `ncbi`: Provides some NCBI-specific structs for taxa and their current ranks. If NCBI updates 
 their ranks, only this library will need to be updated.
