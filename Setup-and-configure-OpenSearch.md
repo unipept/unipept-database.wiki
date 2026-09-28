@@ -6,10 +6,10 @@ OpenSearch is installed and configured by `.deploy/opensearch/install.sh`, as pa
 
 # What the installer sets up
 
-* **The version.** OpenSearch **2.19.0**, from OpenSearch's apt repository, held there so an
-  unrelated `apt-get upgrade` cannot move the host onto a release nothing has been tested against.
-  The pin is `OPENSEARCH_VERSION` in `.deploy/opensearch/version.sh`, and the OpenSearch suite
-  (`tests/run-tests.sh opensearch`) runs the loader against that version.
+* **The version.** OpenSearch **2.19.6**, from OpenSearch's apt repository for its major version,
+  held there so an unrelated `apt-get upgrade` cannot move the host onto a release nothing has been
+  tested against. The pin is `OPENSEARCH_VERSION` in `.deploy/opensearch/version.sh`, and the
+  OpenSearch suite (`tests/run-tests.sh opensearch`) runs the loader against that version.
 * **One node, local only.** `discovery.type: single-node`, bound to `127.0.0.1:9200`, with the
   security plugin off. The loader and the API both expect no authentication, which is only safe
   while nothing outside the host can reach the instance: change `--bind` only together with turning
@@ -29,9 +29,17 @@ Run it again after changing a setting. A run that changes nothing restarts nothi
 
 ```bash
 sudo .deploy/opensearch/install.sh --heap 8g
-curl -s localhost:9200                          # "number" : "2.19.0"
+curl -s localhost:9200                          # "number" : "2.19.6"
 curl -s 'localhost:9200/_cluster/health?pretty'  # "status" : "green"
 ```
+
+# Keeping it patched
+
+Raise the pin to a newer release of the same major version, let the OpenSearch suite run against
+it, and run the installer again on each host. It upgrades an older release of the same major
+version to the pin and restarts OpenSearch, so take the host out of the pool first. It refuses to go
+back to an older release, which OpenSearch cannot do, and to move to another major version, which
+cannot be undone and is a step of its own: 2.x is maintained until OpenSearch 4.0 is released.
 
 # What is in it
 

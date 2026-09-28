@@ -158,8 +158,14 @@ It removes nothing whenever it cannot tell what the API serves:
 
 ## Installing: `install.sh`
 
-**`OpenSearch 3.1.0 is installed and this script pins 2.19.0. Remove it or change the pin.`**
-See [Migrating a host](Migrating-a-host-to-the-new-deploy#1-opensearchs-version).
+**`OpenSearch 3.1.0 is installed and this script pins 2.19.6, another major version. That upgrade cannot be undone, so this does not make it; ...`**
+The host runs another major version than the pin. Moving between major versions is a decision of
+its own; to keep the host where it is, the pin would have to be a release of its major version. See
+[Migrating a host](Migrating-a-host-to-the-new-deploy#1-opensearchs-version).
+
+**`OpenSearch 2.19.9 is installed, newer than the 2.19.6 this script pins, and OpenSearch cannot go back. Raise the pin to 2.19.9 or later.`**
+The host is ahead of the pin. Raise `OPENSEARCH_VERSION` in `.deploy/opensearch/version.sh` and
+let the OpenSearch suite run against it.
 
 **`/opt/unipept-database/etc/deploy.conf can be written by someone other than root, ...`**
 The installer runs as root and reads that file. Look at what is in it, then

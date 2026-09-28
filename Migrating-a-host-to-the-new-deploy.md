@@ -23,12 +23,18 @@ Each answer decides something below.
 
 ## 1. OpenSearch's version
 
-The installer pins OpenSearch **2.19.0**, the version the loader is tested against, and stops on a
-host with any other installed:
+The installer pins OpenSearch **2.19.6**, the version the loader is tested against. What it does
+depends on what the host has:
 
-```
-OpenSearch 3.1.0 is installed and this script pins 2.19.0. Remove it or change the pin.
-```
+| Installed | What the installer does |
+| --- | --- |
+| 2.19.6 | nothing, and holds it |
+| an older 2.x, such as the 2.19.5 the servers run | upgrades it to 2.19.6, which restarts OpenSearch |
+| a newer 2.x | stops: OpenSearch cannot go back |
+| another major version, such as 3.x | stops: that upgrade cannot be undone, and is not the installer's to make |
+
+A host that is upgraded restarts OpenSearch, and the API's protein search pauses while it does:
+take the host out of the pool first.
 
 The old guide installed from the 3.x repository, so check what the host runs. OpenSearch cannot
 read data a newer version wrote, so going down a major version means loading everything again.

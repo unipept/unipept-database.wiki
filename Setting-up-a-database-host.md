@@ -37,9 +37,10 @@ This is the only step that needs root. It:
   there; nothing else in it changes owner;
 * installs the scripts a host runs in `/opt/unipept-database`, with `etc/deploy.conf` written from
   the example;
-* installs OpenSearch 2.19.0 from its apt repository, holds it there so an unrelated upgrade cannot
-  move it, configures one node on `127.0.0.1:9200` with the security plugin off, and starts it.
-  Every index holds no replica, since a single node has nowhere to put one.
+* installs OpenSearch 2.19.6 from its apt repository, or upgrades an older 2.x to it, holds it
+  there so an unrelated upgrade cannot move it, configures one node on `127.0.0.1:9200` with the
+  security plugin off, and starts it. Every index holds no replica, since a single node has nowhere
+  to put one.
 
 | Flag | Default |
 | --- | --- |
